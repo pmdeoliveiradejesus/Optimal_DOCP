@@ -123,6 +123,7 @@ Vbaselow=10;%kV
 Zbase=Vbase^2/Sbase;%ohms
 Zbaselow=Vbaselow^2/Sbase;%ohms
 Ibase=Sbase/(sqrt(3)*Vbase);%kA
+Ibaselow=Sbase/(sqrt(3)*Vbaselow);%kA
 econv=0.00000001;
 itermax=100;
 % Generator rated powers and reactances    
@@ -133,11 +134,33 @@ Xg=[inv(1.4) inv(1.4)];%* IBR Grid Forming pu
 Rg=[0 0];%pu
 ngen=length(Xg);
 % lines
-Le=[100 70 80 100 110 90 100]; 
-R=[.004 .0057 .005 .005 .0045 .0044 .005].*Le/Zbase; %line resistances (ohms)
-X=[ .05 .0714 .0563 .045 .0409 .05 .05].*Le/Zbase; %line reactance (ohms)
+Le=[10 7 8 10 11 9 10]; 
+R=[.04 .057 .05 .05 .045 .044 .05].*Le/Zbase; %line resistances (ohms)
+X=[ .5 .714 .563 .45 .409 .5 .5].*Le/Zbase; %line reactance (ohms)
 B=[0 0 0 0 0 0 0 0]*Zbase; %line total susceptance (siemens)
 nlf=length(R);
+%
+%            G1
+%            |
+%          ----- N1
+%            |
+%            T1
+%            |           
+%       N3 -----  N4 -----  N5 ---- 
+%           |||  L1   | |  L2  | |
+%          12||1_____2| |3____4| 5
+%           | \________          |
+%           |          \         |
+%        L6 |  _______ | ______  |L3
+%          11 10  L5  9|8  L4  7 6
+%           | |       |||      | |
+%       N8 -----  N7 ----- N6 ----- 
+%                     |
+%                     T2
+%                     |
+%                   ----- N2
+%                     |
+%                     G2
 ldat=[  1 3 10001 Rg(1) Xg(1) 0   0   0;
         2 7 10002 Rg(2) Xg(2) 0   0   0;
         3 4 90002 R(2) X(2) B(2)  0   0;
@@ -150,7 +173,7 @@ ldat=[  1 3 10001 Rg(1) Xg(1) 0   0   0;
 tdat=[ max(ldat(:,1))+1 ldat(1,2) 90031 Rt(1) Xt(1) 0  0   0;
        max(ldat(:,1))+2 ldat(2,2) 90036 Rt(2) Xt(2) 0  0   0];
 bdat=[  1 1001  1 0    0 0.0000 0.0000  1   0    0   0  0   0     0  0    1.0  1.0   0  0      0 0  0 0;
-        2 1001  2 150/150 0 0.0000 0.0000 1 0    0   0  0   0     0  0     .9  1.10  0  0      0 0  0 0;
+        2 1001  2 120/150 0 0.0000 0.0000 1 0    0   0  0   0     0  0     .9  1.10  0  0      0 0  0 0;
         3 9001  3 0    0 0.0000 0.0000  1   0    0   0  0   0     0  0     .9  1.10  0  0      0 0  0 0;
         4 9002  3 0    0 60/150 40/150  1   0    0   0  0   0     0  0     .9  1.10  0  0      0 0  0 0;
         5 9003  3 0    0 70/150 40/150  1   0    0   0  0   0     0  0     .9  1.10  0  0      0 0  0 0;

@@ -227,19 +227,25 @@ end
 for k=1:ngen
     Yb(k+length(bdat1(:,1))-2*ngen,k+length(bdat1(:,1))-2*ngen)=Yb(k+length(bdat1(:,1))-2*ngen,k+length(bdat1(:,1))-2*ngen)+inv(complex(ldat1(k,4),ldat1(k,5)));
 end
-
-
- 
 if loadsflag==1 
     for k=1:length(bdat(:,3))
         if bdat(k,3)==3
-Yb(bdat(k,1),bdat(k,1))=Yb(bdat(k,1),bdat(k,1))+loadsflag*complex(bdat(bdat(k,1),6),-bdat(bdat(k,1),7))/abs(vt(bdat(k,1)))^2;
+        nbk=bdat(k,1)-ngen;
+        Yb(nbk,nbk)=Yb(nbk,nbk)+loadsflag*complex(bdat(bdat(k,1),6),-bdat(bdat(k,1),7))/abs(vt(bdat(k,1)))^2;
+%Yb(nbk,nbk)=Yb(nbk,nbk)+loadsflag*complex(bdat(bdat(k,1),6),-bdat(bdat(k,1),7))/abs(vt(bdat(k,1)))^2;⁠
         end
     end
 end
 Zb=inv(Yb);
-        % mIcc(1)= abs(inv(Zb(3,3))*Ibase);
-        % mIcc(2)= abs(inv(Zb(5,5))*Ibase);
+% for k=1:8
+%          mIcc(k)= abs(inv(Zb(k,k))*Ibase);
+%          SCR(k)=mIcc(k)*1.73;
+% end
+
+%         mIcc(2)= abs(inv(Zb(7,7))*Ibase);
+%SCR1=mIcc(1)*1.73
+%SCR2=mIcc(2)*1.73
+%pause
 Yb0=Yb;
 clear U
 for k=flag1+1:length(bdat1(:,1))-ngen-length(tdat(:,1))

@@ -239,7 +239,8 @@ end
 if loadsflag==1 
     for k=1:length(bdat(:,3))
         if bdat(k,3)==3
-Yb(bdat(k,1),bdat(k,1))=Yb(bdat(k,1),bdat(k,1))+loadsflag*complex(bdat(bdat(k,1),6),-bdat(bdat(k,1),7))/abs(vt(bdat(k,1)))^2;
+nbk=bdat(k,1)-ngen;
+Yb(nbk,nbk)=Yb(nbk,nbk)+loadsflag*complex(bdat(bdat(k,1),6),-bdat(bdat(k,1),7))/abs(vt(bdat(k,1)))^2;
         end
     end
 end
