@@ -11,6 +11,9 @@
 % Fourth version: March. 31, 2026 - Coordination matrix corrected, new
 % selectivity constraint Dt > kt*Tp
 % Fifth version, August 36, 2026 loads in Zbus and IBR effect (norton) SCR
+% Sixth version, December 27, 2026 Claude corrections on global
+% dependencies  (reply2, loadsflag). Loadsflag=1 loop corrected y short
+% circuit calculation
 % Calculation
 
 clear all
@@ -41,8 +44,8 @@ case_eightbus_optimization_data; %Braga Test Case
 nrf=100   ; % Define Number of (Uniformly Distributed) Relevant Faults Location   
 time000=cputime;
 nf=100  ;%number of faults per line (only for simulation, evaluation)
-loadsflag=1;% '1' means loads are included in Ybs as shunt admittances '0' means no loads
-reply2 = 'y';% 'n' means no prefault conditions, 'y' means no prefault conditions
+loadsflag=0;% '1' means loads are included in Ybs as shunt admittances '0' means no loads
+reply2 = 'n';% 'n' means no prefault conditions, 'y' means no prefault conditions
 i=0;
 econverg=1;
 criterion=0; 
