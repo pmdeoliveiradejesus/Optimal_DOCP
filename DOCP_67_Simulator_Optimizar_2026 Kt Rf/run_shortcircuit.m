@@ -171,7 +171,7 @@ ldat1x(k,4)=0.0000;
 end
 % Run prefault loadflow
 if reply2 == 'n'
-vt=ones(1,length(bdat1(:,1))-ngen);% prefault voltages set equal to 1
+vt=ones(1,length(bdat1(:,1)));% prefault voltages set equal to 1
 else
 vt=run_prefault_loadflow(bdat1,ldat1x,econv,itermax);
 end
@@ -247,9 +247,11 @@ Zb=inv(Yb);
 %SCR2=mIcc(2)*1.73
 %pause
 Yb0=Yb;
+V0=vt(ngen+1:end).';% prefault voltages, reduced numbering
+J0=Yb0*V0;% current sources behind Xg, the fault does not change them
 clear U
 for k=flag1+1:length(bdat1(:,1))-ngen-length(tdat(:,1))
-U(:,k)=-Zb(:,k).*inv(Zb(k,k)+Rf);
+U(:,k)=V0/V0(k)-Zb(:,k).*inv(Zb(k,k)+Rf);
 Ix(IM(k,2),k,k)=abs(vt(k+ngen)*Ibase*(U(IM(k,2),k)-U(k,k))/Z2(IM(k,2),k));
 Ix(IM(k,1),k,k)=abs(vt(k+ngen)*Ibase*(U(IM(k,1),k)-U(k,k))/Z2(IM(k,1),k));
 Ax(IM(k,2),k,k)=angle(vt(k+ngen)*Ibase*(U(IM(k,2),k)-U(k,k))/Z2(IM(k,2),k))*180/pi;
@@ -367,7 +369,9 @@ end
 if loadsflag==1 
     for k=1:length(bdat(:,3))
         if bdat(k,3)==3
-Yb(bdat(k,1),bdat(k,1))=Yb(bdat(k,1),bdat(k,1))+loadsflag*complex(bdat(bdat(k,1),6),-bdat(bdat(k,1),7))/abs(vt(bdat(k,1)))^2;
+        nbk=bdat(k,1)-ngen;
+        Yb(nbk,nbk)=Yb(nbk,nbk)+loadsflag*complex(bdat(bdat(k,1),6),-bdat(bdat(k,1),7))/abs(vt(bdat(k,1)))^2;
+%Yb(nbk,nbk)=Yb(nbk,nbk)+loadsflag*complex(bdat(bdat(k,1),6),-bdat(bdat(k,1),7))/abs(vt(bdat(k,1)))^2;⁠
         end
     end
 end
@@ -378,33 +382,34 @@ Ybx=Yb;
 
 
 
-U(:,kk)=-Zb(:,kk).*inv(Zb(kk,kk)+Rf);
-Ixx(IM(kk,1),kk,kk)=abs(Ibase*(U(IM(kk,1),kk)-U(kk,kk))/Z2(IM(kk,1),kk));
-Axx(IM(kk,1),kk,kk)=angle(Ibase*(U(IM(kk,1),kk)-U(kk,kk))/Z2(IM(kk,1),kk))*180/pi;
+V0x=Zb*J0;% prefault voltages with the breaker open
+U(:,kk)=V0x/V0x(kk)-Zb(:,kk).*inv(Zb(kk,kk)+Rf);
+Ixx(IM(kk,1),kk,kk)=abs(V0x(kk)*Ibase*(U(IM(kk,1),kk)-U(kk,kk))/Z2(IM(kk,1),kk));
+Axx(IM(kk,1),kk,kk)=angle(V0x(kk)*Ibase*(U(IM(kk,1),kk)-U(kk,kk))/Z2(IM(kk,1),kk))*180/pi;
 if IB1(kk,1)==1
-Ixx(IB1(kk,2),IB1(kk,3),kk)=abs(Ibase*((U(IB1(kk,2),kk)-U(IB1(kk,3),kk))/Z2(IB1(kk,2),IB1(kk,3))));
-Axx(IB1(kk,2),IB1(kk,3),kk)=angle(Ibase*((U(IB1(kk,2),kk)-U(IB1(kk,3),kk))/Z2(IB1(kk,2),IB1(kk,3))))*180/pi;
+Ixx(IB1(kk,2),IB1(kk,3),kk)=abs(V0x(kk)*Ibase*((U(IB1(kk,2),kk)-U(IB1(kk,3),kk))/Z2(IB1(kk,2),IB1(kk,3))));
+Axx(IB1(kk,2),IB1(kk,3),kk)=angle(V0x(kk)*Ibase*((U(IB1(kk,2),kk)-U(IB1(kk,3),kk))/Z2(IB1(kk,2),IB1(kk,3))))*180/pi;
 elseif IB1(kk,1)==2
-Ixx(IB1(kk,2),IB1(kk,4),kk)=abs(Ibase*((U(IB1(kk,2),kk)-U(IB1(kk,4),kk))/Z2(IB1(kk,2),IB1(kk,4))));
-Ixx(IB1(kk,3),IB1(kk,5),kk)=abs(Ibase*((U(IB1(kk,3),kk)-U(IB1(kk,5),kk))/Z2(IB1(kk,3),IB1(kk,5))));
-Axx(IB1(kk,2),IB1(kk,4),kk)=angle(Ibase*((U(IB1(kk,2),kk)-U(IB1(kk,4),kk))/Z2(IB1(kk,2),IB1(kk,4))))*180/pi;
-Axx(IB1(kk,3),IB1(kk,5),kk)=angle(Ibase*((U(IB1(kk,3),kk)-U(IB1(kk,5),kk))/Z2(IB1(kk,3),IB1(kk,5))))*180/pi;
+Ixx(IB1(kk,2),IB1(kk,4),kk)=abs(V0x(kk)*Ibase*((U(IB1(kk,2),kk)-U(IB1(kk,4),kk))/Z2(IB1(kk,2),IB1(kk,4))));
+Ixx(IB1(kk,3),IB1(kk,5),kk)=abs(V0x(kk)*Ibase*((U(IB1(kk,3),kk)-U(IB1(kk,5),kk))/Z2(IB1(kk,3),IB1(kk,5))));
+Axx(IB1(kk,2),IB1(kk,4),kk)=angle(V0x(kk)*Ibase*((U(IB1(kk,2),kk)-U(IB1(kk,4),kk))/Z2(IB1(kk,2),IB1(kk,4))))*180/pi;
+Axx(IB1(kk,3),IB1(kk,5),kk)=angle(V0x(kk)*Ibase*((U(IB1(kk,3),kk)-U(IB1(kk,5),kk))/Z2(IB1(kk,3),IB1(kk,5))))*180/pi;
 elseif IB1(kk,1)==3
-Ixx(IB1(kk,2),IB1(kk,5),kk)=abs(Ibase*((U(IB1(kk,2),kk)-U(IB1(kk,5),kk))/Z2(IB1(kk,2),IB1(kk,5))));
-Ixx(IB1(kk,3),IB1(kk,6),kk)=abs(Ibase*((U(IB1(kk,3),kk)-U(IB1(kk,6),kk))/Z2(IB1(kk,3),IB1(kk,6))));
-Ixx(IB1(kk,4),IB1(kk,7),kk)=abs(Ibase*((U(IB1(kk,4),kk)-U(IB1(kk,7),kk))/Z2(IB1(kk,4),IB1(kk,7))));
-Axx(IB1(kk,2),IB1(kk,5),kk)=angle(Ibase*((U(IB1(kk,2),kk)-U(IB1(kk,5),kk))/Z2(IB1(kk,2),IB1(kk,5))))*180/pi;
-Axx(IB1(kk,3),IB1(kk,6),kk)=angle(Ibase*((U(IB1(kk,3),kk)-U(IB1(kk,6),kk))/Z2(IB1(kk,3),IB1(kk,6))))*180/pi;
-Axx(IB1(kk,4),IB1(kk,7),kk)=angle(Ibase*((U(IB1(kk,4),kk)-U(IB1(kk,7),kk))/Z2(IB1(kk,4),IB1(kk,7))))*180/pi;
+Ixx(IB1(kk,2),IB1(kk,5),kk)=abs(V0x(kk)*Ibase*((U(IB1(kk,2),kk)-U(IB1(kk,5),kk))/Z2(IB1(kk,2),IB1(kk,5))));
+Ixx(IB1(kk,3),IB1(kk,6),kk)=abs(V0x(kk)*Ibase*((U(IB1(kk,3),kk)-U(IB1(kk,6),kk))/Z2(IB1(kk,3),IB1(kk,6))));
+Ixx(IB1(kk,4),IB1(kk,7),kk)=abs(V0x(kk)*Ibase*((U(IB1(kk,4),kk)-U(IB1(kk,7),kk))/Z2(IB1(kk,4),IB1(kk,7))));
+Axx(IB1(kk,2),IB1(kk,5),kk)=angle(V0x(kk)*Ibase*((U(IB1(kk,2),kk)-U(IB1(kk,5),kk))/Z2(IB1(kk,2),IB1(kk,5))))*180/pi;
+Axx(IB1(kk,3),IB1(kk,6),kk)=angle(V0x(kk)*Ibase*((U(IB1(kk,3),kk)-U(IB1(kk,6),kk))/Z2(IB1(kk,3),IB1(kk,6))))*180/pi;
+Axx(IB1(kk,4),IB1(kk,7),kk)=angle(V0x(kk)*Ibase*((U(IB1(kk,4),kk)-U(IB1(kk,7),kk))/Z2(IB1(kk,4),IB1(kk,7))))*180/pi;
 elseif IB1(kk,1)==4
-Ixx(IB1(kk,2),IB1(kk,6),kk)=abs(Ibase*((U(IB1(kk,2),kk)-U(IB1(kk,6),kk))/Z2(IB1(kk,2),IB1(kk,6))));
-Ixx(IB1(kk,3),IB1(kk,7),kk)=abs(Ibase*((U(IB1(kk,3),kk)-U(IB1(kk,7),kk))/Z2(IB1(kk,3),IB1(kk,7))));
-Ixx(IB1(kk,4),IB1(kk,8),kk)=abs(Ibase*((U(IB1(kk,4),kk)-U(IB1(kk,8),kk))/Z2(IB1(kk,4),IB1(kk,8))));
-Ixx(IB1(kk,5),IB1(kk,9),kk)=abs(Ibase*((U(IB1(kk,5),kk)-U(IB1(kk,9),kk))/Z2(IB1(kk,5),IB1(kk,9))));
-Axx(IB1(kk,2),IB1(kk,6),kk)=angle(Ibase*((U(IB1(kk,2),kk)-U(IB1(kk,6),kk))/Z2(IB1(kk,2),IB1(kk,6))))*180/pi;
-Axx(IB1(kk,3),IB1(kk,7),kk)=angle(Ibase*((U(IB1(kk,3),kk)-U(IB1(kk,7),kk))/Z2(IB1(kk,3),IB1(kk,7))))*180/pi;
-Axx(IB1(kk,4),IB1(kk,8),kk)=angle(Ibase*((U(IB1(kk,4),kk)-U(IB1(kk,8),kk))/Z2(IB1(kk,4),IB1(kk,8))))*180/pi;
-Axx(IB1(kk,5),IB1(kk,9),kk)=angle(Ibase*((U(IB1(kk,5),kk)-U(IB1(kk,9),kk))/Z2(IB1(kk,5),IB1(kk,9))))*180/pi;
+Ixx(IB1(kk,2),IB1(kk,6),kk)=abs(V0x(kk)*Ibase*((U(IB1(kk,2),kk)-U(IB1(kk,6),kk))/Z2(IB1(kk,2),IB1(kk,6))));
+Ixx(IB1(kk,3),IB1(kk,7),kk)=abs(V0x(kk)*Ibase*((U(IB1(kk,3),kk)-U(IB1(kk,7),kk))/Z2(IB1(kk,3),IB1(kk,7))));
+Ixx(IB1(kk,4),IB1(kk,8),kk)=abs(V0x(kk)*Ibase*((U(IB1(kk,4),kk)-U(IB1(kk,8),kk))/Z2(IB1(kk,4),IB1(kk,8))));
+Ixx(IB1(kk,5),IB1(kk,9),kk)=abs(V0x(kk)*Ibase*((U(IB1(kk,5),kk)-U(IB1(kk,9),kk))/Z2(IB1(kk,5),IB1(kk,9))));
+Axx(IB1(kk,2),IB1(kk,6),kk)=angle(V0x(kk)*Ibase*((U(IB1(kk,2),kk)-U(IB1(kk,6),kk))/Z2(IB1(kk,2),IB1(kk,6))))*180/pi;
+Axx(IB1(kk,3),IB1(kk,7),kk)=angle(V0x(kk)*Ibase*((U(IB1(kk,3),kk)-U(IB1(kk,7),kk))/Z2(IB1(kk,3),IB1(kk,7))))*180/pi;
+Axx(IB1(kk,4),IB1(kk,8),kk)=angle(V0x(kk)*Ibase*((U(IB1(kk,4),kk)-U(IB1(kk,8),kk))/Z2(IB1(kk,4),IB1(kk,8))))*180/pi;
+Axx(IB1(kk,5),IB1(kk,9),kk)=angle(V0x(kk)*Ibase*((U(IB1(kk,5),kk)-U(IB1(kk,9),kk))/Z2(IB1(kk,5),IB1(kk,9))))*180/pi;
 end
 
 % Short cirtuit study (TRANSIENT CONFIG)
@@ -467,40 +472,43 @@ end
 if loadsflag==1 
     for k=1:length(bdat(:,3))
         if bdat(k,3)==3
-Yb(bdat(k,1),bdat(k,1))=Yb(bdat(k,1),bdat(k,1))+loadsflag*complex(bdat(bdat(k,1),6),-bdat(bdat(k,1),7))/abs(vt(bdat(k,1)))^2;
+        nbk=bdat(k,1)-ngen;
+        Yb(nbk,nbk)=Yb(nbk,nbk)+loadsflag*complex(bdat(bdat(k,1),6),-bdat(bdat(k,1),7))/abs(vt(bdat(k,1)))^2;
+%Yb(nbk,nbk)=Yb(nbk,nbk)+loadsflag*complex(bdat(bdat(k,1),6),-bdat(bdat(k,1),7))/abs(vt(bdat(k,1)))^2;⁠
         end
     end
 end
 Zb=inv(Yb);
 
 Ybxx=Yb;
-U(:,kk)=-Zb(:,kk).*inv(Zb(kk,kk)+Rf);
-Ixx(IM(kk,2),kk,kk)=abs(Ibase*(U(IM(kk,2),kk)-U(kk,kk))/Z2(IM(kk,2),kk));
-Axx(IM(kk,2),kk,kk)=angle(Ibase*(U(IM(kk,2),kk)-U(kk,kk))/Z2(IM(kk,2),kk))*180/pi;
+V0x=Zb*J0;% prefault voltages with the breaker open
+U(:,kk)=V0x/V0x(kk)-Zb(:,kk).*inv(Zb(kk,kk)+Rf);
+Ixx(IM(kk,2),kk,kk)=abs(V0x(kk)*Ibase*(U(IM(kk,2),kk)-U(kk,kk))/Z2(IM(kk,2),kk));
+Axx(IM(kk,2),kk,kk)=angle(V0x(kk)*Ibase*(U(IM(kk,2),kk)-U(kk,kk))/Z2(IM(kk,2),kk))*180/pi;
 if IB2(kk,1)==1
-Ixx(IB2(kk,2),IB2(kk,3),kk)=abs(Ibase*((U(IB2(kk,2),kk)-U(IB2(kk,3),kk))/Z2(IB2(kk,2),IB2(kk,3))));
-Axx(IB2(kk,2),IB2(kk,3),kk)=angle(Ibase*((U(IB2(kk,2),kk)-U(IB2(kk,3),kk))/Z2(IB2(kk,2),IB2(kk,3))))*180/pi;
+Ixx(IB2(kk,2),IB2(kk,3),kk)=abs(V0x(kk)*Ibase*((U(IB2(kk,2),kk)-U(IB2(kk,3),kk))/Z2(IB2(kk,2),IB2(kk,3))));
+Axx(IB2(kk,2),IB2(kk,3),kk)=angle(V0x(kk)*Ibase*((U(IB2(kk,2),kk)-U(IB2(kk,3),kk))/Z2(IB2(kk,2),IB2(kk,3))))*180/pi;
 elseif IB2(kk,1)==2
-Ixx(IB2(kk,2),IB2(kk,4),kk)=abs(Ibase*((U(IB2(kk,2),kk)-U(IB2(kk,4),kk))/Z2(IB2(kk,2),IB2(kk,4))));
-Ixx(IB2(kk,3),IB2(kk,5),kk)=abs(Ibase*((U(IB2(kk,3),kk)-U(IB2(kk,5),kk))/Z2(IB2(kk,3),IB2(kk,5))));
-Axx(IB2(kk,2),IB2(kk,4),kk)=angle(Ibase*((U(IB2(kk,2),kk)-U(IB2(kk,4),kk))/Z2(IB2(kk,2),IB2(kk,4))))*180/pi;
-Axx(IB2(kk,3),IB2(kk,5),kk)=angle(Ibase*((U(IB2(kk,3),kk)-U(IB2(kk,5),kk))/Z2(IB2(kk,3),IB2(kk,5))))*180/pi;
+Ixx(IB2(kk,2),IB2(kk,4),kk)=abs(V0x(kk)*Ibase*((U(IB2(kk,2),kk)-U(IB2(kk,4),kk))/Z2(IB2(kk,2),IB2(kk,4))));
+Ixx(IB2(kk,3),IB2(kk,5),kk)=abs(V0x(kk)*Ibase*((U(IB2(kk,3),kk)-U(IB2(kk,5),kk))/Z2(IB2(kk,3),IB2(kk,5))));
+Axx(IB2(kk,2),IB2(kk,4),kk)=angle(V0x(kk)*Ibase*((U(IB2(kk,2),kk)-U(IB2(kk,4),kk))/Z2(IB2(kk,2),IB2(kk,4))))*180/pi;
+Axx(IB2(kk,3),IB2(kk,5),kk)=angle(V0x(kk)*Ibase*((U(IB2(kk,3),kk)-U(IB2(kk,5),kk))/Z2(IB2(kk,3),IB2(kk,5))))*180/pi;
 elseif IB2(kk,1)==3
-Ixx(IB2(kk,2),IB2(kk,5),kk)=abs(Ibase*((U(IB2(kk,2),kk)-U(IB2(kk,5),kk))/Z2(IB2(kk,2),IB2(kk,5))));
-Ixx(IB2(kk,3),IB2(kk,6),kk)=abs(Ibase*((U(IB2(kk,3),kk)-U(IB2(kk,6),kk))/Z2(IB2(kk,3),IB2(kk,6))));
-Ixx(IB2(kk,4),IB2(kk,7),kk)=abs(Ibase*((U(IB2(kk,4),kk)-U(IB2(kk,7),kk))/Z2(IB2(kk,4),IB2(kk,7))));
-Axx(IB2(kk,2),IB2(kk,5),kk)=angle(Ibase*((U(IB2(kk,2),kk)-U(IB2(kk,5),kk))/Z2(IB2(kk,2),IB2(kk,5))))*180/pi;
-Axx(IB2(kk,3),IB2(kk,6),kk)=angle(Ibase*((U(IB2(kk,3),kk)-U(IB2(kk,6),kk))/Z2(IB2(kk,3),IB2(kk,6))))*180/pi;
-Axx(IB2(kk,4),IB2(kk,7),kk)=angle(Ibase*((U(IB2(kk,4),kk)-U(IB2(kk,7),kk))/Z2(IB2(kk,4),IB2(kk,7))))*180/pi;
+Ixx(IB2(kk,2),IB2(kk,5),kk)=abs(V0x(kk)*Ibase*((U(IB2(kk,2),kk)-U(IB2(kk,5),kk))/Z2(IB2(kk,2),IB2(kk,5))));
+Ixx(IB2(kk,3),IB2(kk,6),kk)=abs(V0x(kk)*Ibase*((U(IB2(kk,3),kk)-U(IB2(kk,6),kk))/Z2(IB2(kk,3),IB2(kk,6))));
+Ixx(IB2(kk,4),IB2(kk,7),kk)=abs(V0x(kk)*Ibase*((U(IB2(kk,4),kk)-U(IB2(kk,7),kk))/Z2(IB2(kk,4),IB2(kk,7))));
+Axx(IB2(kk,2),IB2(kk,5),kk)=angle(V0x(kk)*Ibase*((U(IB2(kk,2),kk)-U(IB2(kk,5),kk))/Z2(IB2(kk,2),IB2(kk,5))))*180/pi;
+Axx(IB2(kk,3),IB2(kk,6),kk)=angle(V0x(kk)*Ibase*((U(IB2(kk,3),kk)-U(IB2(kk,6),kk))/Z2(IB2(kk,3),IB2(kk,6))))*180/pi;
+Axx(IB2(kk,4),IB2(kk,7),kk)=angle(V0x(kk)*Ibase*((U(IB2(kk,4),kk)-U(IB2(kk,7),kk))/Z2(IB2(kk,4),IB2(kk,7))))*180/pi;
 elseif IB2(kk,1)==4
-Ixx(IB2(kk,2),IB2(kk,6),kk)=abs(Ibase*((U(IB2(kk,2),kk)-U(IB2(kk,6),kk))/Z2(IB2(kk,2),IB2(kk,6))));
-Ixx(IB2(kk,3),IB2(kk,7),kk)=abs(Ibase*((U(IB2(kk,3),kk)-U(IB2(kk,7),kk))/Z2(IB2(kk,3),IB2(kk,7))));
-Ixx(IB2(kk,4),IB2(kk,8),kk)=abs(Ibase*((U(IB2(kk,4),kk)-U(IB2(kk,8),kk))/Z2(IB2(kk,4),IB2(kk,8))));
-Ixx(IB2(kk,5),IB2(kk,9),kk)=abs(Ibase*((U(IB2(kk,5),kk)-U(IB2(kk,9),kk))/Z2(IB2(kk,5),IB2(kk,9))));
-Axx(IB2(kk,2),IB2(kk,6),kk)=angle(Ibase*((U(IB2(kk,2),kk)-U(IB2(kk,6),kk))/Z2(IB2(kk,2),IB2(kk,6))))*180/pi;
-Axx(IB2(kk,3),IB2(kk,7),kk)=angle(Ibase*((U(IB2(kk,3),kk)-U(IB2(kk,7),kk))/Z2(IB2(kk,3),IB2(kk,7))))*180/pi;
-Axx(IB2(kk,4),IB2(kk,8),kk)=angle(Ibase*((U(IB2(kk,4),kk)-U(IB2(kk,8),kk))/Z2(IB2(kk,4),IB2(kk,8))))*180/pi;
-Axx(IB2(kk,5),IB2(kk,9),kk)=angle(Ibase*((U(IB2(kk,5),kk)-U(IB2(kk,9),kk))/Z2(IB2(kk,5),IB2(kk,9))))*180/pi;
+Ixx(IB2(kk,2),IB2(kk,6),kk)=abs(V0x(kk)*Ibase*((U(IB2(kk,2),kk)-U(IB2(kk,6),kk))/Z2(IB2(kk,2),IB2(kk,6))));
+Ixx(IB2(kk,3),IB2(kk,7),kk)=abs(V0x(kk)*Ibase*((U(IB2(kk,3),kk)-U(IB2(kk,7),kk))/Z2(IB2(kk,3),IB2(kk,7))));
+Ixx(IB2(kk,4),IB2(kk,8),kk)=abs(V0x(kk)*Ibase*((U(IB2(kk,4),kk)-U(IB2(kk,8),kk))/Z2(IB2(kk,4),IB2(kk,8))));
+Ixx(IB2(kk,5),IB2(kk,9),kk)=abs(V0x(kk)*Ibase*((U(IB2(kk,5),kk)-U(IB2(kk,9),kk))/Z2(IB2(kk,5),IB2(kk,9))));
+Axx(IB2(kk,2),IB2(kk,6),kk)=angle(V0x(kk)*Ibase*((U(IB2(kk,2),kk)-U(IB2(kk,6),kk))/Z2(IB2(kk,2),IB2(kk,6))))*180/pi;
+Axx(IB2(kk,3),IB2(kk,7),kk)=angle(V0x(kk)*Ibase*((U(IB2(kk,3),kk)-U(IB2(kk,7),kk))/Z2(IB2(kk,3),IB2(kk,7))))*180/pi;
+Axx(IB2(kk,4),IB2(kk,8),kk)=angle(V0x(kk)*Ibase*((U(IB2(kk,4),kk)-U(IB2(kk,8),kk))/Z2(IB2(kk,4),IB2(kk,8))))*180/pi;
+Axx(IB2(kk,5),IB2(kk,9),kk)=angle(V0x(kk)*Ibase*((U(IB2(kk,5),kk)-U(IB2(kk,9),kk))/Z2(IB2(kk,5),IB2(kk,9))))*180/pi;
 end
 end
 cont=1;
