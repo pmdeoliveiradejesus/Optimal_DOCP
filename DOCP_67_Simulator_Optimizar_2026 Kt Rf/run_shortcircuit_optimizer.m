@@ -1,4 +1,4 @@
-function [index] =  run_shortcircuit_optimizer(L,reply2,loadsflag)
+function [index] =  run_shortcircuit_optimizer(L,reply2)
 global loadsflag Rf bdat ldat tdat  K Ip Ibase econv itermax nr  
  nbuses=length(bdat(:,1));
     flag1=0;
