@@ -1,5 +1,5 @@
 function [Bcoord] =  run_classification_Bcoord(x,ncase,reply2,nlf,D,Ip,K)
-%global loadsflag Dmin Co nr reply2 bdat ldat K Ip Sbase Vbase Zbase Ibase econv itermax tdat nlf qmax lowerbound upperbound npr reversest linenumber back main dictiolines dictiorelays
+%global loadsflag Dmin Co nr   bdat ldat K Ip Sbase Vbase Zbase Ibase econv itermax tdat nlf qmax lowerbound upperbound npr reversest linenumber back main dictiolines dictiorelays
 global nr
 %relay polarization angle (deg) -45 < angle(V.conj(I))<+135 deg -to detect opposite currents
 tmax=45+360;%fault angle current tripping zone
