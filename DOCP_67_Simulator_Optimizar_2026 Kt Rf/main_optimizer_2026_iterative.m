@@ -29,7 +29,7 @@ time0=cputime;
 iters=0;
 for u=0:5:200
 addpath('./data/')
-global Dmin Co upperbound lowerbound nr bdat ldat K Rf Ip Sbase Vbase Zbase Ibase econv itermax tdat nlf  reversest linenumber back main dictiolines dictiorelays
+global loadsflag Dmin Co upperbound lowerbound nr bdat ldat K Rf Ip Sbase Vbase Zbase Ibase econv itermax tdat nlf  reversest linenumber back main dictiolines dictiorelays
 %% Select test case
 %case_threebus_optimization_data; %Urdaneta/Perez/Nadira Modified Test Case
 case_eightbus_optimization_data; %Braga Test Case
@@ -37,7 +37,8 @@ nrf=100; % Define Number of (Uniformly Distributed) Relevant Faults Location
 time000=cputime;
 ncase=0; 
 nf=100;%number of faults per line (only for simulation, evaluation)
-reply2 = 'n';% 'n' means no prefault conditions
+loadsflag=0;% '1' means loads are included in Ybs as shunt admittances '0' means no loads
+reply2 = 'n';% 'n' means no prefault conditions, 'y' means prefault load flow
 for k=1:nrf
  H(k,:)=ones(1,nlf)*k/(nrf+1);
 end
@@ -80,7 +81,7 @@ Bextended=[Bc,B_case];% coordination matrix,last column indicates the case numbe
     Hnf(2,jj)=upperbound;
     end  
 for kk=1:2
-[index3]=run_shortcircuit_optimizer(Hnf(kk,:));  %invoke the shortcircuit program    
+[index3]=run_shortcircuit_optimizer(Hnf(kk,:),reply2);  %invoke the shortcircuit program    
 jj=1;
 for ii=1:nr
    jj=find(index3(:,3)==ii);

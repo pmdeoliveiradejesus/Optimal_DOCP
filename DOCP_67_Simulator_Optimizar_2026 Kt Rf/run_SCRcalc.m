@@ -1,7 +1,7 @@
 %Short-circuit program - SCR calculation
 function [Icc,mIcc,XR,Isources] =  run_SCRcalc(nlf,reply2)
 L=0.5*ones(1,nlf);
-global  loadsflag Rf reply2 Co K Ip Dmin nr dictionodes dictiorelays Dmin Co nr bdat ldat K Ip Sbase Vbase Zbase Ibase econv itermax tdat nlf Dsol qmax lowerbound upperbound npr reversest linenumber
+global  loadsflag Rf Co K Ip Dmin nr dictionodes dictiorelays Dmin Co nr bdat ldat K Ip Sbase Vbase Zbase Ibase econv itermax tdat nlf Dsol qmax lowerbound upperbound npr reversest linenumber
 nbuses=length(bdat(:,1));
     flag1=0;
     for k=1:length(bdat(:,1))
