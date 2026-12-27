@@ -33,8 +33,8 @@ addpath('./data/')
 global loadsflag Dmin Co upperbound lowerbound nr bdat ldat K Rf Ip Sbase Vbase Zbase Ibase econv itermax tdat nlf  reversest linenumber back main dictiolines dictiorelays
 %% Select test case
 %case_threebus_optimization_data; %Urdaneta/Perez/Nadira Modified Test Case
-%case_eightbus_optimization_data; %Braga Test Case
-case_eightbus_optimization_data_IBR; %Braga Test Case with full IBR
+case_eightbus_optimization_data; %Braga Test Case
+%case_eightbus_optimization_data_IBR; %Braga Test Case with full IBR
 %case_eightbus_optimization_data_IBR2; %Braga Test Case with full IBR + 1 SC
 %case_eightbus_optimization_data_IBR3; %Braga Test Case with full IBR + 2 SC
 %% ------------------------------------------------
