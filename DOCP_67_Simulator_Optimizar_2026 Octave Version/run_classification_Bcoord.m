@@ -54,11 +54,11 @@ for k=1:length(index(:,1))
  else
  q(k)=index(k,3);
  i(k)=index(k,22);
- J=find(index(:,3)==q(k));
+ J=find(index(:,22)==q(k)); % CORRECTED 2026-12-27: back-ups j of the slower main relay i
  for ii=1:length(J)
      j(ii,k)=index(J(ii),1);
  end
-  P=find(index(:,22)==q(k));
+  P=find(index(:,3)==q(k)); % CORRECTED 2026-12-27: back-ups p of the faster main relay q
  for ii=1:length(P)
      p(ii,k)=index(P(ii),1);
  end
