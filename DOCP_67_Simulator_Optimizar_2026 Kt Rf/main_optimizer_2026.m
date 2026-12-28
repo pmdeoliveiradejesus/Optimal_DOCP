@@ -41,9 +41,9 @@ case_eightbus_optimization_data; %Braga Test Case
 %case_eightbus_optimization_data_IBR2; %Braga Test Case with full IBR + 1 SC
 %case_eightbus_optimization_data_IBR3; %Braga Test Case with full IBR + 2 SC
 %% ------------------------------------------------
-nrf=100   ; % Define Number of (Uniformly Distributed) Relevant Faults Location   
+nrf=1000   ; % Define Number of (Uniformly Distributed) Relevant Faults Location   
 time000=cputime;
-nf=100  ;%number of faults per line (only for simulation, evaluation)
+nf=1000  ;%number of faults per line (only for simulation, evaluation)
 loadsflag=1;% '1' means loads are included in Ybus as shunt admittances '0' means no loads
 reply2 = 'y';% 'n' means no prefault conditions, 'y' means no prefault conditions
 i=0;
