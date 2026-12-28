@@ -1,5 +1,5 @@
 function [halfSm2,S,Sx,Mx,fl,nlf,Co,Tix,Tq,index,nr,Iq,Ipback,Ipq,Ipp,Ii,Ij,Iip,Ijp,Ipi,Ipj,CaseType,distance,Bcoord,Bcoord_case] =  run_classification4(x,ncase,reply2,nlf,D,Ip,K)
-global loadsflag Dmin Co nr  bdat ldat K Ip Sbase Vbase Zbase Ibase econv itermax tdat nlf qmax lowerbound upperbound npr reversest linenumber back main dictiolines dictiorelays
+global loadsflag Dmin Co nr bdat ldat Sbase Vbase Zbase Ibase econv itermax tdat qmax lowerbound upperbound npr reversest linenumber back main dictiolines dictiorelays
 %relay polarization angle (deg) -45 < angle(V.conj(I))<+135 deg -to detect opposite currents
 tmax=45+360;%fault angle current tripping zone
 tmin=225;%fault angle current tripping zone
@@ -7,7 +7,7 @@ fl=zeros(15,1);flag=0;flag2=0;
 for jj=1:nlf
 L(1,jj)=x;% fault distance xmin < x < xmax
 end
-[index]=run_shortcircuit(L(1,:),reply2);%Run external short-circuit program
+[index]=sc_cached(L(1,:),reply2);%Run external short-circuit program
 npr=length(index(:,1));
 %%all angles > 0
 for k=1:length(index(:,1))
