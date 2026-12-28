@@ -1,5 +1,5 @@
 function [halfSm2,S,Sx,Mx,fl,nlf,Co,Tix,Tq,index,nr,Iq,Ipback,Ipq,Ipp,Ii,Ij,Iip,Ijp,Ipi,Ipj,CaseType,distance,Bcoord,Bcoord_case] =  run_classification_Bcoord(x,ncase,reply2,nlf,D,Ip,K)
-global loadsflag Dmin Co nr bdat ldat Sbase Vbase Zbase Ibase econv itermax tdat qmax lowerbound upperbound npr reversest linenumber back main dictiolines dictiorelays
+global loadsflag Dmin Co nr   bdat ldat K Ip Sbase Vbase Zbase Ibase econv itermax tdat nlf qmax lowerbound upperbound npr reversest linenumber back main dictiolines dictiorelays
 %halfSm2=[];S=[];Sx=[];Bcoord=[];Bcoord_case=[];
 %relay polarization angle (deg) -45 < angle(V.conj(I))<+135 deg -to detect opposite currents
 tmax=45+360;%fault angle current tripping zone
@@ -8,7 +8,7 @@ fl=zeros(15,1);flag=0;flag2=0;
 for jj=1:nlf
 L(1,jj)=x;% fault distance xmin < x < xmax
 end
-[index]=sc_cached(L(1,:),reply2);%Run external short-circuit program
+[index]=run_shortcircuit(L(1,:),reply2);%Run external short-circuit program
 npr=length(index(:,1));
 %%all angles > 0
 for k=1:length(index(:,1))
@@ -51,14 +51,14 @@ for k=1:length(index(:,1))
      p(ii,k)=index(P(ii),1);
  end
  end
- else
+ else % the opposite relay (column 22) does not see the fault: the relay of column 3 is the faster one
  q(k)=index(k,3);
  i(k)=index(k,22);
- J=find(index(:,22)==q(k)); % CORRECTED 2026-12-27: back-ups j of the slower main relay i
+ J=find(index(:,3)==i(k)); % CORRECTED 2026-12-27: j = back-ups of the slower main relay i
  for ii=1:length(J)
      j(ii,k)=index(J(ii),1);
  end
-  P=find(index(:,3)==q(k)); % CORRECTED 2026-12-27: back-ups p of the faster main relay q
+  P=find(index(:,3)==q(k)); % CORRECTED 2026-12-27: p = back-ups of the faster main relay q
  for ii=1:length(P)
      p(ii,k)=index(P(ii),1);
  end
