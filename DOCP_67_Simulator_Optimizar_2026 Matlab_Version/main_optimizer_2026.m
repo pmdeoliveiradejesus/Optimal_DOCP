@@ -36,14 +36,14 @@ addpath('./data/')
 global loadsflag Dmin Co upperbound lowerbound nr bdat ldat K Rf Ip Sbase Vbase Zbase Ibase econv itermax tdat nlf  reversest linenumber back main dictiolines dictiorelays
 %% Select test case
 %case_threebus_optimization_data; %Urdaneta/Perez/Nadira Modified Test Case
-case_eightbus_optimization_data; %Braga Test Case
+%case_eightbus_optimization_data; %Braga Test Case
 %case_eightbus_optimization_data_IBR; %Braga Test Case with full IBR
 %case_eightbus_optimization_data_IBR2; %Braga Test Case with full IBR + 1 SC
-%case_eightbus_optimization_data_IBR3; %Braga Test Case with full IBR + 2 SC
+case_eightbus_optimization_data_IBR3; %Braga Test Case with full IBR + 2 SC
 %% ------------------------------------------------
 nrf=1000   ; % Define Number of (Uniformly Distributed) Relevant Faults Location   
 time000=cputime;
-nf=1000  ;%number of faults per line (only for simulation, evaluation)
+nf=2000  ;%number of faults per line (only for simulation, evaluation)
 loadsflag=1;% '1' means loads are included in Ybus as shunt admittances '0' means no loads
 reply2 = 'y';% 'n' means no prefault conditions, 'y' means no prefault conditions
 i=0;
